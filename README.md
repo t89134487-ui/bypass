@@ -13,7 +13,7 @@ This Python script helps you modify images using Google's Gemini Pro Vision mode
 
 The following Python libraries are required:
 
-- `google-generativeai`
+- `google-genai`
 - `openai`
 - `python-dotenv`
 - `requests`
