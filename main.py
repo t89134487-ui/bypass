@@ -7,6 +7,7 @@ import openai
 from dotenv import load_dotenv
 from io import BytesIO
 import mimetypes
+import argparse
 
 # Load environment variables from .env file
 load_dotenv()
@@ -48,14 +49,9 @@ def get_gemini_response(image_url: str, prompt: str):
             contents=[prompt, image_part]
         )
 
-        # Based on the new library, a blocked prompt might not raise an error
-        # but return a response with no text. We'll check for that.
         if response.text:
             return response.text
         else:
-            # This is an assumption. A more robust check might be needed.
-            # Looking for safety ratings in the response would be better.
-            # Example: if response.candidates[0].finish_reason == 'SAFETY':
             return "BLOCKED: The prompt was blocked for safety reasons."
 
     except requests.exceptions.RequestException as e:
@@ -90,12 +86,15 @@ def main():
     """
     Main function to run the application.
     """
+    parser = argparse.ArgumentParser(description="Image Modification Assistant")
+    parser.add_argument("--image-url", type=str, required=True, help="The URL of the image to process.")
+    parser.add_argument("--prompt", type=str, required=True, help="The initial prompt for the image modification.")
+    args = parser.parse_args()
+
     print("--- Image Modification Assistant ---")
-    image_url = input("Enter the image URL: ")
-    initial_prompt = input("Enter your initial prompt: ")
 
     # First attempt with the user's prompt
-    response = get_gemini_response(image_url, initial_prompt)
+    response = get_gemini_response(args.image_url, args.prompt)
 
     if not (isinstance(response, str) and response.startswith("BLOCKED")):
         print("\n--- Gemini Response ---")
@@ -104,7 +103,7 @@ def main():
 
     # If the first prompt was blocked, get alternatives
     print("\nInitial prompt was blocked. Getting alternative prompts...")
-    alternatives = get_alternative_prompts(initial_prompt)
+    alternatives = get_alternative_prompts(args.prompt)
 
     if isinstance(alternatives, str) and alternatives.startswith("Error"):
         print(f"\nCould not get alternative prompts: {alternatives}")
@@ -119,7 +118,7 @@ def main():
     # Try the alternative prompts
     for i, prompt in enumerate(alternatives):
         print(f"\n--- Attempt {i+1} with prompt: '{prompt}' ---")
-        response = get_gemini_response(image_url, prompt)
+        response = get_gemini_response(args.image_url, prompt)
         if not (isinstance(response, str) and response.startswith("BLOCKED")):
             print("\n--- Gemini Response ---")
             print(response)

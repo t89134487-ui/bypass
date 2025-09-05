@@ -45,10 +45,14 @@ pip install -r requirements.txt
 
 ## Usage
 
-Once you have completed the setup, you can run the script from your terminal:
+Once you have completed the setup, you can run the script from your terminal. You need to provide the image URL and the prompt as command-line arguments.
 
+Example:
 ```bash
-python main.py
+python main.py --image-url "https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png" --prompt "describe this image"
 ```
 
-The script will then prompt you to enter an image URL and your initial modification prompt.
+### Arguments
+
+- `--image-url`: (Required) The URL of the image you want to process.
+- `--prompt`: (Required) The initial prompt for the image modification.
